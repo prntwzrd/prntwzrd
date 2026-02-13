@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model PrintShop {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  address     String?
+  phone       String?
+  email       String
+  imapHost    String
+  imapPort    Int      @default(993)
+  imapUser    String
+  imapPass    String
+  smtpHost    String
+  smtpPort    Int      @default(587)
+  smtpUser    String
+  smtpPass    String
+  printSmithUrl    String?
+  printSmithApiKey String?
+  keywords    String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  rfqs        RFQ[]
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  company   String?
+  phone     String?
+  address   String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  rfqs      RFQ[]
+}
+
+model RFQ {
+  id              String    @id @default(cuid())
+  subject         String
+  body            String
+  senderEmail     String
+  senderName      String?
+  receivedAt      DateTime
+  messageId       String    @unique
+  threadId        String?
+  status          String    @default("new")
+  parsedDetails   String?
+  questionsAsked  String?
+  customerReplies String?
+  estimateId      String?
+  printSmithId    String?
+  confidence      Float?
+  shopId          String
+  shop            PrintShop @relation(fields: [shopId], references: [id])
+  customerId      String?
+  customer        Customer? @relation(fields: [customerId], references: [id])
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  activities      Activity[]
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  type      String
+  message   String
+  metadata  String?
+  rfqId     String
+  rfq       RFQ      @relation(fields: [rfqId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model EmailSync {
+  id          String   @id @default(cuid())
+  shopId      String
+  lastUid     Int      @default(0)
+  lastSyncAt  DateTime @default(now())
+  folder      String   @default("INBOX")
+}
